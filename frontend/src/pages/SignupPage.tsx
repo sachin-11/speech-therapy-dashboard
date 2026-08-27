@@ -82,7 +82,7 @@ export function SignupPage() {
               </div>
             )}
 
-            <Button type="submit" loading={isSubmitting}>
+            <Button type="submit" loading={isSubmitting} className="w-full">
               {isSubmitting ? 'Creating account…' : 'Sign up'}
             </Button>
           </form>

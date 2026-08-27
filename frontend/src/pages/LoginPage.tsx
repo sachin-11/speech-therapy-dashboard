@@ -74,7 +74,7 @@ export function LoginPage() {
               </div>
             )}
 
-            <Button type="submit" loading={isSubmitting}>
+            <Button type="submit" loading={isSubmitting} className="w-full">
               {isSubmitting ? 'Logging in…' : 'Log in'}
             </Button>
           </form>

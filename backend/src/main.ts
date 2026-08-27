@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
@@ -7,7 +7,10 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors();
-  app.setGlobalPrefix('api');
+  // Twilio webhooks are configured with a plain external URL in the Twilio
+  // console (e.g. https://yourapp.com/twilio/voice) - they don't know about
+  // our internal /api convention, so this route is excluded from it.
+  app.setGlobalPrefix('api', { exclude: [{ path: 'twilio/voice', method: RequestMethod.POST }] });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

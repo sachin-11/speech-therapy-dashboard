@@ -16,4 +16,17 @@ export default () => ({
   encryption: {
     key: process.env.ENCRYPTION_KEY,
   },
+  twilio: {
+    accountSid: process.env.TWILIO_ACCOUNT_SID,
+    authToken: process.env.TWILIO_AUTH_TOKEN,
+    phoneNumber: process.env.TWILIO_PHONE_NUMBER,
+  },
+  deepgram: {
+    apiKey: process.env.DEEPGRAM_API_KEY,
+  },
+  // Externally-reachable base URL for this server (e.g. an ngrok tunnel in
+  // dev, or the real domain in prod). Twilio needs this twice: to sign the
+  // voice webhook request against the exact URL it called, and to build the
+  // wss:// media-stream URL it connects back to.
+  publicUrl: process.env.PUBLIC_URL,
 });
