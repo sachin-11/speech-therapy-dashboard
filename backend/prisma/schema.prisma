@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  THERAPIST
+  PATIENT
+}
+
+model User {
+  id                   String   @id @default(uuid())
+  email                String   @unique
+  password             String
+  name                 String
+  role                 Role     @default(THERAPIST)
+  hashedRefreshToken   String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  patients      Patient[]
+  notifications Notification[]
+}
+
+model Patient {
+  id          String   @id @default(uuid())
+  name        String
+  dateOfBirth DateTime?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  therapistId String
+  therapist   User   @relation(fields: [therapistId], references: [id])
+
+  sessions SpeechSession[]
+}
+
+model SpeechSession {
+  id        String   @id @default(uuid())
+  date      DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+
+  patientId String
+  patient   Patient @relation(fields: [patientId], references: [id])
+
+  exercises SessionExercise[]
+}
+
+model Exercise {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  category    String?
+  createdAt   DateTime @default(now())
+
+  sessions SessionExercise[]
+}
+
+model SessionExercise {
+  id         String   @id @default(uuid())
+  sessionId  String
+  exerciseId String
+  score      Int?
+  notes      String?
+
+  session  SpeechSession @relation(fields: [sessionId], references: [id])
+  exercise Exercise      @relation(fields: [exerciseId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+}
