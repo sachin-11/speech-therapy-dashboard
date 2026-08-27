@@ -2,6 +2,7 @@ import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/co
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import { createHash } from 'node:crypto';
 import { User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SignupDto } from './dto/signup.dto';
@@ -18,6 +19,15 @@ export interface AuthTokens {
 function toSafeUser(user: User) {
   const { password, hashedRefreshToken, ...safeUser } = user;
   return safeUser;
+}
+
+// bcrypt only looks at the first 72 bytes of its input, and a JWT's differing
+// claims (iat/exp/signature) sit well past that cutoff, so hashing the raw
+// token would make every token issued to the same user compare as equal.
+// SHA-256 the token down to a fixed 64-char digest first so the full token
+// (including the signature) actually participates in the bcrypt comparison.
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }
 
 @Injectable()
@@ -73,7 +83,7 @@ export class AuthService {
       throw new UnauthorizedException('Access denied');
     }
 
-    const refreshTokenMatches = await bcrypt.compare(refreshToken, user.hashedRefreshToken);
+    const refreshTokenMatches = await bcrypt.compare(hashToken(refreshToken), user.hashedRefreshToken);
     if (!refreshTokenMatches) {
       throw new UnauthorizedException('Access denied');
     }
@@ -109,7 +119,7 @@ export class AuthService {
   }
 
   private async updateRefreshTokenHash(userId: string, refreshToken: string) {
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, SALT_ROUNDS);
+    const hashedRefreshToken = await bcrypt.hash(hashToken(refreshToken), SALT_ROUNDS);
     await this.prisma.user.update({
       where: { id: userId },
       data: { hashedRefreshToken },
